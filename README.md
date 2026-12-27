@@ -1,0 +1,64 @@
+# Slingshot
+
+A ten-kilometer time trial through a shipyard, a fleet battle and a collapsing road. You pedal. The ship steers itself.
+
+This is a single-player game built with [@arcady/sdk](https://www.npmjs.com/package/@arcady/sdk) and Three.js. If you just want to try the SDK, start with the lighthouse in the package README. It fits in one file.
+
+## Build and ride
+
+Use Node 22 or later.
+
+```sh
+npm ci
+npm run check
+```
+
+That checks formatting, runs the tests, type-checks the game and builds `dist/world.js`. For a quick rebuild, use `npm run build`. The file waits for an Arcady host when opened on its own.
+
+1. Sign in to [Developer Mode](https://arcady.app/develop) and turn on **Show Arcade**.
+2. Upload `dist/world.js` with a world ID such as `my-race` and a version such as `1.0.0`.
+3. Open [Arcade](https://arcady.app/arcade) and choose **Ride**. Your versions are private to your account. To go back, pick an earlier version.
+
+The bundle contains the game code. [The asset catalog](src/assets/catalog.ts) loads models and sound from `slingshot.arcady.dev`. External requests are restricted. Bundle your own assets into the module.
+
+## Follow one ride
+
+Start in [main.ts](src/main.ts). It connects to the host and checks that the [manifest](src/manifest.ts) got a race session.
+
+1. [Session](src/game/session.ts) listens for host events. Each frame it advances the SDK clock before reading the bike. It tells the host the game is ready once it has drawn the first picture.
+2. [Loop](src/game/loop.ts) puts one frame together. Route progress comes from the SDK. [Motion](src/game/motion.ts) lets the camera slow down during a near miss without changing the rider's time.
+3. [Departure](src/gameplay/departure.ts) opens the first choice after ten seconds if there's room for the maneuver. Keep pedaling to take Beacon Rings, or pick Cargo Tug Draft to try the timed hold. [Departure view](src/rendering/departure-view.ts) draws the beam and ships.
+4. [Milestones](src/game/milestones.ts) handles announcements, awards and film markers. The host decides what gets recorded.
+5. At `distanceReached`, the session submits the [score](src/game/scoring.ts) once. **Ride again** reuses the scene and starts a fresh round.
+
+The only opponent is your [previous ride](src/ships/ghost.ts), if one exists. Bump the manifest edition if you change the course or physics enough to make old times unfair.
+
+## Make a small change
+
+Try changing `STYLE.tug` in [rendezvous.ts](src/gameplay/rendezvous.ts). The choice card, effort prompt and score all use that value. Run `npm test` and update the expected reward in [the ride test](tests/ride.test.mjs) to match your new rule.
+
+| To change | Start here |
+| --- | --- |
+| Choice text and pictures | [Cards](src/gameplay/cards.ts) |
+| Effort targets and time limits | [Rendezvous](src/gameplay/rendezvous.ts) |
+| Moon routes and overdrive points | [Flight rules](src/gameplay/flight-rules.ts) |
+| Turns, climbs and loops | [Track](src/course/track.ts) |
+| Where encounters happen | [Course plan](src/course/plan.ts) |
+| What happens during an encounter | [Director](src/encounters/director.ts) and [battle](src/encounters/battle/battle.ts) |
+| Camera and scenery | [Chase camera](src/rendering/camera.ts) and [environment](src/rendering/environment.ts) |
+| Voice timing and sound levels | [Commentary](src/audio/commentary.ts) and [mix](src/audio/mix.ts) |
+| The scene after the finish | [Ending](src/ending/sequence.ts) |
+
+Slingshot uses the SDK's lower-level choice and hold controls so it can restore a partially completed challenge. For a simple fork in the road, `await world.choose(...)` is enough.
+
+## Deploy on push
+
+Use your own private copy and enable GitHub Actions. In Developer Mode, create an upload token. In your copy, go to **Settings → Secrets and variables → Actions** and create the repository secret **ARCADY_TOKEN**. Optionally set the Actions variable **ARCADY_WORLD_ID** to your own ID. It defaults to `slingshot`.
+
+Push to main or run **Deploy a private Arcady world** manually. The included workflow uses the Git commit SHA for the version. A repeat upload of that SHA is rejected to protect your existing build. With no token the workflow only builds. The token can upload new versions but cannot read, delete or share them. Revoke it in Developer Mode. Keep secrets out of game code and never deploy untrusted pull requests.
+
+This repository is private. Keep your own source private when working on unreleased games. Copy `.github/workflows/deploy.yml` and `deploy.mjs` to reuse deployment in another npm project that builds `dist/world.js`.
+
+## License
+
+The MIT license covers the code in this repository. The separately hosted models, audio and Arcady branding are excluded. Dependencies retain their own licenses.

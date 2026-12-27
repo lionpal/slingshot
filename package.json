@@ -1,0 +1,25 @@
+{
+  "name": "slingshot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "tsc --noEmit && esbuild src/main.ts --bundle --format=esm --target=es2022 --minify --outfile=dist/world.js",
+    "format": "prettier --write src tests deploy.mjs",
+    "test": "node --import tsx --test tests/*.test.mjs",
+    "check": "prettier --check src tests deploy.mjs && npm test && npm run build"
+  },
+  "dependencies": {
+    "@arcady/sdk": "1.1.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.187.0",
+    "@webgpu/types": "^0.1.60",
+    "esbuild": "0.28.2",
+    "prettier": "^3.6.2",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.0"
+  }
+}
