@@ -2,11 +2,11 @@
 
 A ten-kilometer time trial through a shipyard, a fleet battle and a collapsing road. You pedal. The ship steers itself.
 
-This is a single-player game built with [@arcady/sdk](https://arcady.app/develop/docs#files) and Three.js. For a smaller first project, [build a lighthouse in one file](https://arcady.app/develop/docs#first-game).
+This is a single-player game built with [@arcady/sdk](https://arcady.app/develop/docs#files) and Three.js. [Ride Slingshot before you build it](https://arcady.app/develop/docs#first-game).
 
 ## Build and ride
 
-Use Node 22 or later. This example pins the Arcady-hosted SDK 1.2.1 tarball in package-lock.json. You can build and test locally. Riding your own build requires an Arcady account with a qualifying Pass or alpha access.
+Use Node 22 or later. This example pins the Arcady-hosted SDK 1.3.0 tarball in package-lock.json. You can build and test locally. Riding your own build requires an Arcady account with a qualifying Pass or alpha access.
 
 ```sh
 git clone https://github.com/lionpal/slingshot.git
@@ -36,7 +36,7 @@ Start in [main.ts](src/main.ts). It connects to the host and checks that the [ma
 1. [Session](src/game/session.ts) listens for host events. Each frame it advances the SDK clock before reading the bike. It tells the host the game is ready once it has drawn the first picture.
 2. [Loop](src/game/loop.ts) puts one frame together. Route progress comes from the SDK. [Motion](src/game/motion.ts) lets the camera slow down during a near miss without changing the rider's time.
 3. [Departure](src/gameplay/departure.ts) opens the first choice after ten seconds if there's room for the maneuver. Keep pedaling to take Beacon Rings, or pick Cargo Tug Draft to try the timed hold. [Departure view](src/rendering/departure-view.ts) draws the beam and ships.
-4. [Milestones](src/game/milestones.ts) handles announcements, awards and film markers. The host decides what gets recorded.
+4. [Milestones](src/game/milestones.ts) handles announcements, awards and film markers. In Chrome, pause and choose **Save clip** for the last few seconds. At the finish, the same button saves the highest-scoring moment as a silent MP4.
 5. At `distanceReached`, the session submits the [score](src/game/scoring.ts) once. **Ride again** reuses the scene and starts a fresh round.
 
 The only opponent is your [previous ride](src/ships/ghost.ts), if one exists. Bump the manifest edition if you change the course or physics enough to make old times unfair.
