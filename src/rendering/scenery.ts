@@ -49,8 +49,6 @@ export async function buildScene(world: RaceWorld, canvas: HTMLCanvasElement, la
   world.onTeardown(() => {
     sound.dispose();
     music.dispose();
-    renderer.setAnimationLoop(null);
-    renderer.dispose();
   });
   const updateEngine = createEngine(world);
   const commentary = createCommentary((group) => {

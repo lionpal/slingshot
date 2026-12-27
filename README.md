@@ -2,21 +2,23 @@
 
 A ten-kilometer time trial through a shipyard, a fleet battle and a collapsing road. You pedal. The ship steers itself.
 
-This is a single-player game built with [@arcady/sdk](https://www.npmjs.com/package/@arcady/sdk) and Three.js. If you just want to try the SDK, start with the lighthouse in the package README. It fits in one file.
+This is a single-player game built with [@arcady/sdk](https://www.npmjs.com/package/@arcady/sdk) and Three.js. For a smaller first project, [build a lighthouse in one file](https://arcady.app/develop/docs#first-game).
 
 ## Build and ride
 
-Use Node 22 or later.
+Use Node 22 or later. You can build and test locally. Riding your own build requires an Arcady account with a qualifying Pass or alpha access.
 
 ```sh
+git clone https://github.com/lionpal/slingshot.git
+cd slingshot
 npm ci
 npm run check
 ```
 
 That checks formatting, runs the tests, type-checks the game and builds `dist/world.js`. For a quick rebuild, use `npm run build`. The file waits for an Arcady host when opened on its own.
 
-1. Sign in to [Developer Mode](https://arcady.app/develop) and turn on **Show Arcade**.
-2. Upload `dist/world.js` with a world ID such as `my-race` and a version such as `1.0.0`.
+1. Sign in to [Developer Mode](https://arcady.app/develop) and turn on **Show Arcade on Home**.
+2. Upload `dist/world.js` with the game ID `slingshot` and a version such as `1.0.0`.
 3. Open [Arcade](https://arcady.app/arcade) and choose **Ride**. Your versions are private to your account. To go back, pick an earlier version.
 
 The bundle contains the game code. [The asset catalog](src/assets/catalog.ts) loads models and sound from `slingshot.arcady.dev`. External requests are restricted. Bundle your own assets into the module.
@@ -57,7 +59,7 @@ Use your own private copy and enable GitHub Actions. In Developer Mode, create a
 
 Push to main or run **Deploy a private Arcady world** manually. The included workflow uses the Git commit SHA for the version. A repeat upload of that SHA is rejected to protect your existing build. With no token the workflow only builds. The token can upload new versions but cannot read, delete or share them. Revoke it in Developer Mode. Keep secrets out of game code and never deploy untrusted pull requests.
 
-This repository is private. Keep your own source private when working on unreleased games. Copy `.github/workflows/deploy.yml` and `deploy.mjs` to reuse deployment in another npm project that builds `dist/world.js`.
+Your Arcade uploads stay private even if you publish the source. Copy `.github/workflows/deploy.yml` and `deploy.mjs` to reuse deployment in another npm project that builds `dist/world.js`.
 
 ## License
 
