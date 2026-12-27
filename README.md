@@ -2,11 +2,11 @@
 
 A ten-kilometer time trial through a shipyard, a fleet battle and a collapsing road. You pedal. The ship steers itself.
 
-This is a single-player game built with [@arcady/sdk](https://arcady.app/develop/docs#files) and Three.js. [Ride Slingshot before you build it](https://arcady.app/develop/docs#first-game).
+This is a single-player game built with [@arcady/sdk](https://arcady.app/develop#files) and Three.js. [Ride Slingshot before you build it](https://arcady.app/develop#first-game).
 
 ## Build and ride
 
-Use Node 22 or later. This example pins the Arcady-hosted SDK 1.3.0 tarball in package-lock.json. You can build and test locally. Riding your own build requires an Arcady account with a qualifying Pass or alpha access.
+Use Node 22 or later. The lockfile pins @arcady/sdk 1.3.0 from npm. You can build and test locally. Riding your own build requires an Arcady Pass with Developer Mode turned on.
 
 ```sh
 git clone https://github.com/lionpal/slingshot.git
@@ -17,7 +17,7 @@ npm run check
 
 That checks formatting, runs the tests, type-checks the game and builds `world.zip`. For a quick rebuild, use `npm run pack`.
 
-1. Sign in to [Developer Mode](https://arcady.app/develop) and turn on **Show My Worlds on Home**.
+1. Sign in to [Developer Mode](https://arcady.app/develop/dashboard) and turn on **Show My Worlds on Home**.
 2. Upload `world.zip` with the game ID `slingshot` and a version such as `1.0.0`.
 3. Open [My Worlds](https://arcady.app/my-worlds) and choose **Ride**. Your versions are private to your account. To go back, pick an earlier version.
 
@@ -65,7 +65,7 @@ Use your own private copy and enable GitHub Actions. In Developer Mode, create a
 
 Push to main or run **Deploy a private Arcady world** manually. The included workflow uses the Git commit SHA for the version. A repeat upload of that SHA is rejected to protect your existing build. With no token the workflow only builds. The token can upload new versions but cannot read, delete or share them. Revoke it in Developer Mode. Keep secrets out of game code and never deploy untrusted pull requests.
 
-Your uploads stay private even if you publish the source. The SDK supplies both `arcady-pack` and `arcady-upload`. [Adapt the workflow](https://arcady.app/develop/docs#deploy) for your own project.
+Your uploads stay private even if you publish the source. The SDK supplies both `arcady-pack` and `arcady-upload`. [Adapt the workflow](https://arcady.app/develop#deploy) for your own project.
 
 ## License
 
