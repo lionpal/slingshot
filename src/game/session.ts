@@ -27,24 +27,11 @@ export async function startGame(world: RaceWorld, canvas: HTMLCanvasElement, sta
   });
 
   const scene = await buildScene(world, canvas, lap);
-  const { stage, departure, surge, sound, commentary } = scene;
+  const { stage } = scene;
   const { renderer } = stage;
   if (leaving) return;
   const loop = createLoop(scene, lap);
-  world.on('distanceReached', ({ seconds }) => {
-    const last = world.race.ghosts.find((g) => g.kind === 'last');
-    const improved = last && seconds < last.seconds;
-    const result = raceResult(seconds, departure.style, surge.overSeconds, last?.seconds);
-    if (!loop.finish(() => world.finish(result))) return;
-    world.holds.stop(true);
-    world.progress(1);
-    world.capture.photo('Ten kilometers in ' + clockText(seconds));
-    commentary.finish('done');
-    sound.play(improved ? 'record' : 'home', 0.9);
-    world.award('first-run');
-    if (improved) world.award('beat-yourself');
-    world.hud({ score: result.score, note: clockText(seconds) });
-  });
+  registerFinish(scene, loop);
   let first = true;
   const timer = new THREE.Timer();
   // Both the race and the epilogue call this after presenting their first frame.
@@ -80,4 +67,26 @@ export async function startGame(world: RaceWorld, canvas: HTMLCanvasElement, sta
     world.hud({ score: 0, note: '' });
   });
   if (!leaving) renderer.setAnimationLoop(frame);
+}
+
+export function registerFinish(
+  scene: Awaited<ReturnType<typeof buildScene>>,
+  loop: Pick<ReturnType<typeof createLoop>, 'finish'>,
+) {
+  const { world, departure, surge, sound, commentary } = scene;
+  world.on('distanceReached', ({ seconds }) => {
+    const last = world.race.ghosts.find((g) => g.kind === 'last');
+    const improved = last && seconds < last.seconds;
+    const result = raceResult(seconds, departure.style, surge.overSeconds, last?.seconds);
+    if (!loop.finish()) return;
+    world.finish(result);
+    world.holds.stop(true);
+    world.progress(1);
+    world.capture.photo('Ten kilometers in ' + clockText(seconds));
+    commentary.finish('done');
+    sound.play(improved ? 'record' : 'home', 0.9);
+    world.award('first-run');
+    if (improved) world.award('beat-yourself');
+    world.hud({ score: result.score, note: clockText(seconds) });
+  });
 }

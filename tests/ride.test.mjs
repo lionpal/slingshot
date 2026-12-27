@@ -170,7 +170,7 @@ function simulate(fps, resumeAt = -1) {
 
 test('overdrive and style survive low frame rates and a new scene on resume', () => {
   const reference = simulate(60);
-  assert.equal(reference.style, 209);
+  assert.equal(reference.style, 206);
   assert.deepEqual(reference.awards, ['lightspeed']);
   for (const fps of [10, 15, 30, 59, 120]) {
     assert.deepEqual(simulate(fps), reference);
@@ -191,7 +191,7 @@ test('replay uses the new difficulty for both the card and the hold', () => {
   assert.equal(game.challenges[0].min, 0.83 * 0.8);
 });
 
-test('the host can freeze immediately on finish without cutting the ending', () => {
+test('the ending plays once and stops rendering after its last frame', () => {
   const frames = [];
   let seconds = 0;
   const ending = createEnding(
@@ -220,12 +220,14 @@ test('the host can freeze immediately on finish without cutting the ending', () 
       },
     }),
   );
-  ending.begin(() => frames.push('finish'));
+  ending.begin();
   for (let i = 0; i < 385; i++) ending.draw(0.1, 0.05);
-  assert.equal(frames.includes('finish'), false);
+  assert.ok(seconds < 33.6);
   for (let i = 0; i < 4; i++) ending.draw(0.1, 0.05);
-  assert.equal(frames.filter((x) => x === 'finish').length, 1);
-  assert.equal(frames[frames.indexOf('finish') - 1], 'shown');
+  assert.ok(seconds >= 33.6);
+  const count = frames.length;
+  ending.draw(0.1, 0.05);
+  assert.equal(frames.length, count);
 });
 
 test('each model can fail independently without losing the other encounters', async (t) => {

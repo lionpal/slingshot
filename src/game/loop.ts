@@ -86,7 +86,7 @@ export function createLoop(data: RaceScene, lap: (label: string) => void) {
       const reached = surge.update(
         elapsed,
         dt,
-        body.effort,
+        body.rawEffort ?? body.effort,
         body.moving && launched && !finished,
         shipFrame,
         camera,
@@ -113,10 +113,10 @@ export function createLoop(data: RaceScene, lap: (label: string) => void) {
     }
     return {
       draw,
-      finish(onDone: () => void) {
+      finish() {
         if (finished) return false;
         finished = true;
-        ending.begin(onDone);
+        ending.begin();
         splits.finish(world.race);
         return true;
       },
@@ -128,7 +128,7 @@ export function createLoop(data: RaceScene, lap: (label: string) => void) {
     draw(elapsed: number, dt: number, t: number, first: boolean) {
       round.draw(elapsed, dt, t, first);
     },
-    finish: (onDone: () => void) => round.finish(onDone),
+    finish: () => round.finish(),
     restart() {
       surge.reset();
       departure.reset();

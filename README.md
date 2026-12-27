@@ -75,4 +75,4 @@ The MIT license covers the code in this repository. The example models, audio an
 
 Overdrive advances in 1/60-second steps. The camera and particle effects can skip time on a slow frame without changing the score. A checkpoint keeps the current charge, time above the threshold, total overdrive and style points. Earlier checkpoints keep their style points and start with an empty charge.
 
-The race clock stops at the line. Slingshot takes five seconds to coast, plays the ending, then sends the result to Arcady after the last frame.
+Slingshot submits the result as soon as you cross the line. The host then gives the ship 40 seconds to coast and play the ending. You can leave during the scene without losing the finish.

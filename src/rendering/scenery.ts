@@ -43,6 +43,7 @@ export async function buildScene(world: RaceWorld, canvas: HTMLCanvasElement, la
   scene.add(fire, fire.target);
   scene.add(space.group, road.group, me.group, me.ribbon);
   const surge = createSurge(scene, me, world.random);
+  world.on('reading', surge.reading);
   const updateDust = createDust(scene, world.random('dust'));
   const sound = createSound(world.assets);
   const music = createMusic(world.assets);

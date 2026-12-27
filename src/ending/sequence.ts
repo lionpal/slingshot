@@ -13,7 +13,7 @@ export function createEnding(sceneData: RaceScene, makeEpilogue = createEpilogue
     say: (g) => world.announce(g),
   });
   scene.add(epilogue.group);
-  let complete: (() => void) | undefined;
+  let done = false;
   let after = -1;
   const COAST = 5;
   const hiddenWorld: Array<[THREE.Object3D, boolean]> = [];
@@ -34,7 +34,7 @@ export function createEnding(sceneData: RaceScene, makeEpilogue = createEpilogue
     for (const [c, was] of hiddenWorld) c.visible = was;
     hiddenWorld.length = 0;
     epilogue.reset();
-    complete = undefined;
+    done = false;
     after = -1;
     if (shown && camera.fov !== worldFov) {
       camera.fov = worldFov;
@@ -43,12 +43,12 @@ export function createEnding(sceneData: RaceScene, makeEpilogue = createEpilogue
   }
 
   return {
-    begin(onDone: () => void) {
-      complete = onDone;
+    begin() {
       after = 0;
     },
     reset: leaveEpilogue,
     draw(elapsed: number, dt: number) {
+      if (done) return true;
       const { body } = world;
       if (after >= 0) {
         after += elapsed;
@@ -62,11 +62,7 @@ export function createEnding(sceneData: RaceScene, makeEpilogue = createEpilogue
           stage.update(dt, camera.position);
           stage.render();
           world.afterRender();
-          if (shown.done && complete) {
-            const finish = complete;
-            complete = undefined;
-            finish();
-          }
+          done = shown.done;
 
           return true;
         }

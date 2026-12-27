@@ -26,8 +26,16 @@ const FROM = 0.4,
 const UP = [0.2, 0.55, 0.85],
   DOWN = [0.12, 0.45, 0.72];
 const HOLD = 1.5;
-export type SurgeSave = { k: number; stage: number; overSeconds: number; over: number; remainder: number };
+export type SurgeSave = {
+  filtered?: number;
+  k: number;
+  stage: number;
+  overSeconds: number;
+  over: number;
+  remainder: number;
+};
 export interface Surge {
+  reading(sample: { hostTs: number; body: { effort: number; moving: boolean } }): void;
   snapshot(): SurgeSave;
   restore(saved: SurgeSave): void;
   readonly k: number;
@@ -164,13 +172,19 @@ export function createSurge(
   const state = { k: 0, stage: 0, punch: 0, overSeconds: 0 };
   // The effect can skip animation time. The scoring clock always runs at 60 Hz.
   let remainder = 0;
+  let filtered = 0;
+  const readings: { hostTs: number; effort: number; moving: boolean }[] = [];
+  let cursorMs: number | undefined;
+  let previous: (typeof readings)[number] | undefined;
   function advance(elapsed: number, effort: number, going: boolean, calm: boolean) {
     const dt = 1 / 60;
     remainder += elapsed;
     let entered: number | null = null;
     while (remainder + 1e-10 >= dt) {
       remainder = Math.max(0, remainder - dt);
-      const want = going ? THREE.MathUtils.smoothstep(effort, FROM, TOP) : 0;
+      // Apply the SDK's 350 ms response on the simulation clock, including after resume.
+      filtered = ease(filtered, effort, dt, 0.35);
+      const want = going ? THREE.MathUtils.smoothstep(filtered, FROM, TOP) : 0;
       state.k = ease(state.k, want, dt, want > state.k ? 0.5 : 1.2);
       const k = state.k;
 
@@ -198,8 +212,20 @@ export function createSurge(
     return entered;
   }
   return {
-    snapshot: () => ({ k: state.k, stage: state.stage, overSeconds: state.overSeconds, over, remainder }),
+    reading({ hostTs, body }) {
+      if (readings.length === 120) readings.shift();
+      readings.push({ hostTs, effort: body.effort, moving: body.moving });
+    },
+    snapshot: () => ({
+      filtered,
+      k: state.k,
+      stage: state.stage,
+      overSeconds: state.overSeconds,
+      over,
+      remainder,
+    }),
     restore(saved) {
+      filtered = saved.filtered ?? 0;
       state.k = saved.k;
       state.stage = saved.stage;
       state.overSeconds = saved.overSeconds;
@@ -220,12 +246,40 @@ export function createSurge(
     },
     reset() {
       state.k = state.stage = state.punch = state.overSeconds = 0;
-      remainder = over = 0;
+      readings.length = 0;
+      previous = cursorMs = undefined;
+      filtered = remainder = over = 0;
       wave = -1;
       ship.surge(0);
     },
     update(elapsed, dt, effort, going, F, camera, speed, calm) {
-      const entered = advance(elapsed, effort, going, calm);
+      // A slow frame may span several bike samples. Preserve the time between
+      // samples instead of applying only the last reading to the whole frame.
+      let entered: number | null = null;
+      const first = readings[0];
+      // Re-anchor after a pause or a host clock discontinuity.
+      if (first && (cursorMs === undefined || Math.abs(first.hostTs - cursorMs) > 250)) {
+        cursorMs = first.hostTs;
+      }
+      let cursor = cursorMs ?? 0;
+      const end = cursor + elapsed * 1000;
+      for (const sample of readings) {
+        const at = Math.min(end, Math.max(cursor, sample.hostTs));
+        if (previous && at > cursor) {
+          entered = advance((at - cursor) / 1000, previous.effort, going && previous.moving, calm) ?? entered;
+        }
+        cursor = at;
+        previous = sample;
+      }
+      entered =
+        advance(
+          (end - cursor) / 1000,
+          previous?.effort ?? effort,
+          going && (previous?.moving ?? true),
+          calm,
+        ) ?? entered;
+      if (cursorMs !== undefined) cursorMs = end;
+      readings.length = 0;
       const k = state.k;
       const prismNow = THREE.MathUtils.smoothstep(k, 0.4, 0.7);
       kU.value = k;

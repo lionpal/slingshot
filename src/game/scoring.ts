@@ -23,6 +23,6 @@ export function raceResult(
       { label: 'Overdrive', value: String(Math.round(overdrive)), unit: 's' },
       ...(lastSeconds === undefined ? [] : [{ label: 'Last ride', value: clockText(lastSeconds) }]),
     ],
-    closingSeconds: 0,
+    closingSeconds: 40,
   };
 }
