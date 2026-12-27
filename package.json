@@ -13,7 +13,7 @@
     "pack:soundtrack": "tsc --noEmit && node build.mjs --soundtrack && arcady-pack dist/soundtrack"
   },
   "dependencies": {
-    "@arcady/sdk": "https://arcady.app/world-guide/arcady-sdk-1.2.0.tgz",
+    "@arcady/sdk": "https://arcady.app/world-guide/arcady-sdk-1.2.1.tgz",
     "three": "0.187.0"
   },
   "devDependencies": {
