@@ -27,4 +27,4 @@ jobs:
             echo "Build only. Set ARCADY_TOKEN to enable private uploads."
             exit 0
           fi
-          node deploy.mjs "$WORLD_ID" "$GITHUB_SHA" dist/world.js
+          npx arcady-upload "$WORLD_ID" "$GITHUB_SHA" world.zip

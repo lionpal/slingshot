@@ -1,6 +1,6 @@
 import { createDepartureView } from './departure-view';
 import * as THREE from 'three/webgpu';
-import { createModelLoader, sounds } from '../assets/catalog';
+import { createModelLoader } from '../assets/catalog';
 import { createCommentary } from '../audio/commentary';
 import { createEngine } from '../audio/engine';
 import { createMusic, createSound } from '../audio/sound';
@@ -44,8 +44,8 @@ export async function buildScene(world: RaceWorld, canvas: HTMLCanvasElement, la
   scene.add(space.group, road.group, me.group, me.ribbon);
   const surge = createSurge(scene, me, world.random);
   const updateDust = createDust(scene, world.random('dust'));
-  const sound = createSound(sounds);
-  const music = createMusic(sounds);
+  const sound = createSound(world.assets);
+  const music = createMusic(world.assets);
   world.onTeardown(() => {
     sound.dispose();
     music.dispose();
@@ -57,7 +57,7 @@ export async function buildScene(world: RaceWorld, canvas: HTMLCanvasElement, la
     if (line) sound.voice(line.id, 0.85);
     return line && line.size !== 'call' ? 3.4 : 2.8;
   });
-  const models = createModelLoader();
+  const models = createModelLoader(world.assets);
   const [haulerM, dartM, chunkM, interceptorM] = await models.initial();
   lap('boot-models');
   const traffic = createTraffic({

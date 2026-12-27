@@ -34,11 +34,7 @@ export const manifest: WorldManifestV1 = {
     { id: 'lightspeed', title: 'Lightspeed' },
   ],
   restarts: true,
-  sounds: [
-    { at: 'music-ride', files: ['./sounds/slingshot/music-ride.mp3'] },
-    { at: 'music-dive', files: ['./sounds/slingshot/music-dive.mp3'] },
-    { at: 'music-horizon', files: ['./sounds/slingshot/music-horizon.mp3'] },
-  ],
+  sounds: [],
   announcer: ANNOUNCER,
   course,
 };

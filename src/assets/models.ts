@@ -1,3 +1,4 @@
+import type { Assets } from '@arcady/sdk';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { float, instancedBufferAttribute, mix, vec3 } from 'three/tsl';
@@ -51,13 +52,13 @@ function cloneModel(m: PieceModel): PieceModel {
   return { parts, marks, objects, size: m.size.clone() };
 }
 
-async function loadWhole(url: string): Promise<PieceModel> {
+async function loadWhole(assets: Assets, url: string): Promise<PieceModel> {
   const cached = rawCache.get(url);
   if (cached) return cloneModel(await cached);
   const p = (async (): Promise<PieceModel> => {
     loader ??= new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     await MeshoptDecoder.ready;
-    const gltf = await loader.loadAsync(url);
+    const gltf = await loader.parseAsync(await assets.bytes(url), '');
     gltf.scene.updateMatrixWorld(true);
     const parts: PiecePart[] = [];
     const marks: Record<string, THREE.Matrix4> = {};
@@ -107,13 +108,14 @@ async function loadWhole(url: string): Promise<PieceModel> {
 }
 
 export async function loadPiece(
+  assets: Assets,
   url: string,
   keep = 1,
   error = 0.03,
   pieces = 1,
   minFaces = 300,
 ): Promise<PieceModel> {
-  const model = await loadWhole(url);
+  const model = await loadWhole(assets, url);
   if (keep >= 1 && pieces >= 1) return model;
   if (keep < 1) {
     const { MeshoptSimplifier: lib } = (await import('three/addons/libs/meshopt_simplifier.module.js')) as {
