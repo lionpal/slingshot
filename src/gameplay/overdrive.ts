@@ -26,12 +26,16 @@ const FROM = 0.4,
 const UP = [0.2, 0.55, 0.85],
   DOWN = [0.12, 0.45, 0.72];
 const HOLD = 1.5;
+export type SurgeSave = { k: number; stage: number; overSeconds: number; over: number; remainder: number };
 export interface Surge {
+  snapshot(): SurgeSave;
+  restore(saved: SurgeSave): void;
   readonly k: number;
   readonly stage: number;
   readonly punch: number;
   readonly overSeconds: number;
   update(
+    elapsed: number,
     dt: number,
     effort: number,
     going: boolean,
@@ -158,30 +162,18 @@ export function createSurge(
     over = 0,
     warm = 3;
   const state = { k: 0, stage: 0, punch: 0, overSeconds: 0 };
-  return {
-    get k() {
-      return state.k;
-    },
-    get stage() {
-      return state.stage;
-    },
-    get punch() {
-      return state.punch;
-    },
-    get overSeconds() {
-      return state.overSeconds;
-    },
-    reset() {
-      state.k = state.stage = state.punch = state.overSeconds = 0;
-      over = 0;
-      wave = -1;
-      ship.surge(0);
-    },
-    update(dt, effort, going, F, camera, speed, calm) {
+  // The effect can skip animation time. The scoring clock always runs at 60 Hz.
+  let remainder = 0;
+  function advance(elapsed: number, effort: number, going: boolean, calm: boolean) {
+    const dt = 1 / 60;
+    remainder += elapsed;
+    let entered: number | null = null;
+    while (remainder + 1e-10 >= dt) {
+      remainder = Math.max(0, remainder - dt);
       const want = going ? THREE.MathUtils.smoothstep(effort, FROM, TOP) : 0;
       state.k = ease(state.k, want, dt, want > state.k ? 0.5 : 1.2);
       const k = state.k;
-      let entered: number | null = null;
+
       if (state.stage < 1 && k > UP[0]!) {
         state.stage = 1;
         entered = 1;
@@ -202,6 +194,39 @@ export function createSurge(
       if (state.stage === 1 && k < DOWN[0]!) state.stage = 0;
       if (state.stage === 3) state.overSeconds += dt;
       state.punch = Math.max(0, state.punch - dt / (calm ? 0.5 : 1));
+    }
+    return entered;
+  }
+  return {
+    snapshot: () => ({ k: state.k, stage: state.stage, overSeconds: state.overSeconds, over, remainder }),
+    restore(saved) {
+      state.k = saved.k;
+      state.stage = saved.stage;
+      state.overSeconds = saved.overSeconds;
+      over = saved.over;
+      remainder = saved.remainder >= 0 && saved.remainder < 1 / 60 ? saved.remainder : 0;
+    },
+    get k() {
+      return state.k;
+    },
+    get stage() {
+      return state.stage;
+    },
+    get punch() {
+      return state.punch;
+    },
+    get overSeconds() {
+      return state.overSeconds;
+    },
+    reset() {
+      state.k = state.stage = state.punch = state.overSeconds = 0;
+      remainder = over = 0;
+      wave = -1;
+      ship.surge(0);
+    },
+    update(elapsed, dt, effort, going, F, camera, speed, calm) {
+      const entered = advance(elapsed, effort, going, calm);
+      const k = state.k;
       const prismNow = THREE.MathUtils.smoothstep(k, 0.4, 0.7);
       kU.value = k;
       prismU.value = prismNow;

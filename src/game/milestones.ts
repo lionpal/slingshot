@@ -12,7 +12,7 @@ export function createMilestones(
   let saidDrive = -40;
   let saidJump = -45;
   let shotSurge = -60;
-  let lightspeed = false;
+  let lightspeed = resumed && surge.overSeconds >= 20;
   let wasAhead: boolean | undefined;
   const { say } = commentary;
   let marks: number[] = [];

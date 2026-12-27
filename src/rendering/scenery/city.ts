@@ -79,7 +79,7 @@ const SPIRES: Array<Array<[number, number]>> = [
   ],
 ];
 export function createCity(track: Track, road: Road) {
-  const i = track.acts.findIndex((a) => a.name === 'The Spindle'),
+  const i = track.acts.findIndex((a) => a.id === 'spindle'),
     from = track.acts[i]!.from,
     to = track.acts[i + 1]!.from;
   const r = rng(73),

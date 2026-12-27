@@ -13,11 +13,13 @@ const SPIRAL = (turns: number, radius: number, side: 1 | -1, climb: number, kind
   lay.SPIRAL(turns, radius, side, climb, kind);
 const JUMP = (deg: number) => lay.JUMP(deg, 'gap');
 const ACTS: Array<{
+  id: string;
   name: string;
   color: string;
   pieces: Piece<Kind>[];
 }> = [
   {
+    id: 'shipyard',
     name: 'The Shipyard',
     color: '#1f9dff',
     pieces: [
@@ -93,6 +95,7 @@ const ACTS: Array<{
     ],
   },
   {
+    id: 'moon',
     name: 'The Torn Moon',
     color: '#ff2f86',
     pieces: [
@@ -167,6 +170,7 @@ const ACTS: Array<{
     ],
   },
   {
+    id: 'comet',
     name: 'The Comet Field',
     color: '#19f0b0',
     pieces: [
@@ -236,6 +240,7 @@ const ACTS: Array<{
     ],
   },
   {
+    id: 'spindle',
     name: 'The Spindle',
     color: '#8a4dff',
     pieces: [
@@ -306,6 +311,7 @@ const ACTS: Array<{
     ],
   },
   {
+    id: 'horizon',
     name: 'The Event Horizon',
     color: '#25d9ff',
     pieces: [

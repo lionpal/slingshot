@@ -50,7 +50,7 @@ const ember = (heat: F) => {
   );
 };
 export function createInfall(track: Track, road: Road, space: Space) {
-  const act = track.acts.find((a) => a.name === 'The Event Horizon')!,
+  const act = track.acts.find((a) => a.id === 'horizon')!,
     from = act.from,
     to = track.length - 1500;
   const r = rng(181),

@@ -1,3 +1,4 @@
+import type { Surge, SurgeSave } from './overdrive';
 import type { HoldCheckpoint, RideChoiceSave } from '@arcady/sdk';
 import type { RaceWorld } from '../game/session';
 import { MOON, moonCards, YARD, yardCards } from './cards';
@@ -17,10 +18,12 @@ interface DepartureSave {
   done: boolean;
 }
 
-export function createDeparture(world: RaceWorld) {
-  const choice = world.choices.createRideChoice(YARD, yardCards(world.session.curveScale), {
-    defaultIndex: 0,
-  });
+export function createDeparture(world: RaceWorld, surge: Surge) {
+  const createChoice = () =>
+    world.choices.createRideChoice(YARD, yardCards(world.session.curveScale), {
+      defaultIndex: 0,
+    });
+  let choice = createChoice();
   const moon = world.choices.createRideChoice(MOON, moonCards, { defaultIndex: 0 });
 
   function initialState(saved?: DepartureSave) {
@@ -48,7 +51,8 @@ export function createDeparture(world: RaceWorld) {
     };
   }
 
-  const saved = world.saved as { departure?: DepartureSave } | null;
+  const saved = world.saved as { departure?: DepartureSave; surge?: SurgeSave } | null;
+  if (saved?.surge) surge.restore(saved.surge);
   let round = initialState(saved?.departure);
 
   function snapshot(): DepartureSave {
@@ -68,7 +72,7 @@ export function createDeparture(world: RaceWorld) {
 
   function save() {
     const departure = snapshot();
-    world.save({ departure });
+    world.save({ departure, surge: surge.snapshot() });
   }
   world.on('paused', () => {
     round.paused = true;
@@ -186,9 +190,11 @@ export function createDeparture(world: RaceWorld) {
       return round.outer;
     },
     get style() {
-      return round.bonus + Math.floor(round.points);
+      return round.bonus + Math.floor(round.points + 1e-8);
     },
     reset() {
+      choice.reset();
+      choice = createChoice();
       round = initialState();
       save();
     },
@@ -215,10 +221,10 @@ export function createDeparture(world: RaceWorld) {
       round.pacer = line.pacer;
       round.overdriveRate = line.overdriveRate;
     },
-    score(dt: number, overdrive: boolean) {
+    score(overdriveSeconds: number) {
       if (round.paused) return;
       const race = world.race;
-      if (world.body.moving) round.points += dt * (overdrive ? round.overdriveRate : 0);
+      if (world.body.moving) round.points += overdriveSeconds * round.overdriveRate;
       if (race.seconds >= round.nextHud) {
         const pace =
           round.pacer === null

@@ -58,7 +58,7 @@ export function createLoop(data: RaceScene, lap: (label: string) => void) {
       const body = world.body;
       const race = world.race;
 
-      if (ending.draw(dt)) return;
+      if (ending.draw(elapsed, dt)) return;
       const motion = advance(world, track, dt, finished, battle?.slow() ?? 1);
       const { s, speed } = motion;
       if (!launched && race.started && !finished) {
@@ -82,7 +82,9 @@ export function createLoop(data: RaceScene, lap: (label: string) => void) {
       milestones.pass(motion, dt, now, launched, finished);
       const steering = pilot.steer(motion, dt, t, now, armed && !finished);
       const { lane } = steering;
+      const before = surge.overSeconds;
       const reached = surge.update(
+        elapsed,
         dt,
         body.effort,
         body.moving && launched && !finished,
@@ -95,7 +97,7 @@ export function createLoop(data: RaceScene, lap: (label: string) => void) {
       milestones.boost(reached, motion, finished);
       const happening = encounters.update(motion, lane, finished);
       if (happening.close) milestones.close(s, speed);
-      if (launched && !finished) departure.score(elapsed, surge.stage === 3);
+      if (launched && !finished) departure.score(surge.overSeconds - before);
 
       ghost.draw(motion, t, dt, finished);
       const chaseFov = chase.follow(motion, steering, dt, t, first, finished, happening);
@@ -111,10 +113,10 @@ export function createLoop(data: RaceScene, lap: (label: string) => void) {
     }
     return {
       draw,
-      finish() {
+      finish(onDone: () => void) {
         if (finished) return false;
         finished = true;
-        ending.begin();
+        ending.begin(onDone);
         splits.finish(world.race);
         return true;
       },
@@ -126,15 +128,15 @@ export function createLoop(data: RaceScene, lap: (label: string) => void) {
     draw(elapsed: number, dt: number, t: number, first: boolean) {
       round.draw(elapsed, dt, t, first);
     },
-    finish: () => round.finish(),
+    finish: (onDone: () => void) => round.finish(onDone),
     restart() {
+      surge.reset();
       departure.reset();
       commentary.reset();
       ending.reset();
       pilot.reset();
       ghost.reset();
       me.reset();
-      surge.reset();
       chase.reset();
       encounters.reset();
       round = newRound(false);

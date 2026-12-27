@@ -2,10 +2,10 @@ import * as THREE from 'three/webgpu';
 import type { RaceScene } from '../rendering/scenery';
 import { createEpilogue } from './epilogue';
 
-export function createEnding(sceneData: RaceScene) {
+export function createEnding(sceneData: RaceScene, makeEpilogue = createEpilogue) {
   const { world, stage, sound, myPaint, rushU } = sceneData;
   const { scene, camera, renderer } = stage;
-  const epilogue = createEpilogue({
+  const epilogue = makeEpilogue({
     camera,
     renderer,
     paint: myPaint,
@@ -13,6 +13,7 @@ export function createEnding(sceneData: RaceScene) {
     say: (g) => world.announce(g),
   });
   scene.add(epilogue.group);
+  let complete: (() => void) | undefined;
   let after = -1;
   const COAST = 5;
   const hiddenWorld: Array<[THREE.Object3D, boolean]> = [];
@@ -33,6 +34,7 @@ export function createEnding(sceneData: RaceScene) {
     for (const [c, was] of hiddenWorld) c.visible = was;
     hiddenWorld.length = 0;
     epilogue.reset();
+    complete = undefined;
     after = -1;
     if (shown && camera.fov !== worldFov) {
       camera.fov = worldFov;
@@ -41,21 +43,30 @@ export function createEnding(sceneData: RaceScene) {
   }
 
   return {
-    begin() {
+    begin(onDone: () => void) {
+      complete = onDone;
       after = 0;
     },
     reset: leaveEpilogue,
-    draw(dt: number) {
+    draw(elapsed: number, dt: number) {
       const { body } = world;
       if (after >= 0) {
-        after += dt;
+        after += elapsed;
         if (!epilogue.on && after > COAST) enterEpilogue();
         if (epilogue.on) {
-          const shown = epilogue.update(dt, { effort: body.effort, moving: body.moving });
+          const shown = epilogue.update(Math.min(elapsed, after - COAST), {
+            effort: body.effort,
+            moving: body.moving,
+          });
           rushU.value = shown.rush;
           stage.update(dt, camera.position);
           stage.render();
           world.afterRender();
+          if (shown.done && complete) {
+            const finish = complete;
+            complete = undefined;
+            finish();
+          }
 
           return true;
         }

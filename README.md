@@ -25,7 +25,7 @@ That checks formatting, runs the tests, type-checks the game and builds `world.z
 
 [build.mjs](build.mjs) fetches the example models, sound effects and voice lines from Arcady at build time. It verifies them against [media.json](media.json) and reuses matching local files. Set `SLINGSHOT_MEDIA` to a local folder containing `models/slingshot` and `sounds/slingshot` to build offline after installing dependencies.
 
-The ZIP contains the code and media. At ride time, [the model loader](src/assets/catalog.ts) requests four models through the SDK. The rest stream from your private build once the first frame is on screen. The game has no CDN credentials or external asset URLs.
+The ZIP contains the code and media. At ride time, [the model loader](src/assets/catalog.ts) requests four models through the SDK. The rest stream from your private build once the first frame is on screen. If a model fails to load, the game substitutes a related ship or rock from the same build.
 
 The default build has no music. To include your own soundtrack, set `SLINGSHOT_SOUNDTRACK` to a folder containing `music-ride.mp3`, `music-dive.mp3` and `music-horizon.mp3`, then run `npm run pack:soundtrack`. Use tracks you have permission to include.
 
@@ -70,3 +70,9 @@ Your uploads stay private even if you publish the source. The SDK supplies both 
 ## License
 
 The MIT license covers the code in this repository. The example models, audio and Arcady branding are excluded. Dependencies retain their own licenses.
+
+## Timing and checkpoints
+
+Overdrive advances in 1/60-second steps. The camera and particle effects can skip time on a slow frame without changing the score. A checkpoint keeps the current charge, time above the threshold, total overdrive and style points. Earlier checkpoints keep their style points and start with an empty charge.
+
+The race clock stops at the line. Slingshot takes five seconds to coast, plays the ending, then sends the result to Arcady after the last frame.

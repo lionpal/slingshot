@@ -32,18 +32,18 @@ export async function startGame(world: RaceWorld, canvas: HTMLCanvasElement, sta
   if (leaving) return;
   const loop = createLoop(scene, lap);
   world.on('distanceReached', ({ seconds }) => {
-    if (!loop.finish()) return;
     const last = world.race.ghosts.find((g) => g.kind === 'last');
     const improved = last && seconds < last.seconds;
+    const result = raceResult(seconds, departure.style, surge.overSeconds, last?.seconds);
+    if (!loop.finish(() => world.finish(result))) return;
+    world.holds.stop(true);
     world.progress(1);
     world.capture.photo('Ten kilometers in ' + clockText(seconds));
     commentary.finish('done');
     sound.play(improved ? 'record' : 'home', 0.9);
     world.award('first-run');
     if (improved) world.award('beat-yourself');
-    const result = raceResult(seconds, departure.style, surge.overSeconds, last?.seconds);
     world.hud({ score: result.score, note: clockText(seconds) });
-    world.finish(result);
   });
   let first = true;
   const timer = new THREE.Timer();

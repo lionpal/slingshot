@@ -104,6 +104,7 @@ async function loadWhole(assets: Assets, url: string): Promise<PieceModel> {
     return { parts, marks, objects, size: box.getSize(new THREE.Vector3()) };
   })();
   rawCache.set(url, p);
+  void p.catch(() => rawCache.delete(url));
   return cloneModel(await p);
 }
 

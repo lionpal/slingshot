@@ -68,7 +68,7 @@ export async function buildScene(world: RaceWorld, canvas: HTMLCanvasElement, la
     hauler: haulerM,
     dart: dartM,
   });
-  const departure = createDeparture(world);
+  const departure = createDeparture(world, surge);
   const departureView = createDepartureView(world, track, plan, road, haulerM, interceptorM, chunkM);
   scene.add(departureView.group, traffic.group);
 

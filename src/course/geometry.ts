@@ -9,6 +9,7 @@ export interface Piece<K extends string = string> {
 }
 
 export interface Act {
+  id: string;
   name: string;
   color: string;
   from: number;
@@ -94,6 +95,7 @@ export interface Track<K extends string = string> {
 
 export function walkTrack<K extends string>(o: {
   acts: ReadonlyArray<{
+    id: string;
     name: string;
     color: string;
     pieces: Piece<K>[];
@@ -123,7 +125,7 @@ export function walkTrack<K extends string>(o: {
     return k < r ? k / r : k > 1 - r ? (1 - k) / r : 1;
   };
   o.acts.forEach((act, a) => {
-    acts.push({ name: act.name, color: act.color, from: (pos.length / 3) * STEP });
+    acts.push({ id: act.id, name: act.name, color: act.color, from: (pos.length / 3) * STEP });
     for (const piece of act.pieces) {
       const n = Math.max(1, Math.round(piece.length / STEP));
       const rounds = Math.hypot(piece.yaw, piece.pitch, piece.roll) > 6;
