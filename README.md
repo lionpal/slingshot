@@ -6,7 +6,7 @@ This is a single-player game built with [@arcady/sdk](https://arcady.app/develop
 
 ## Build and ride
 
-Use Node 22 or later. You can build and test locally. Sign in to ride your own build on the web for free. My Worlds includes one private game and 250 MB of storage, or 10 games and 10 GB with an Arcady Pass.
+Slingshot uses the [Arcady SDK](https://github.com/lionpal/arcady-sdk). Use Node 22 or later. You can build and test locally. Sign in to ride your own build on the web for free. 250 MB free for everyone. An Arcady Pass gets you 10 GB.
 
 ```sh
 git clone https://github.com/lionpal/slingshot.git
